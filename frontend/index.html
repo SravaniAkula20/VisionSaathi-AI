@@ -1,0 +1,349 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>VisionSaathi AI | See the world through sound</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <main class="shell">
+
+    <!-- Navigation -->
+    <nav class="topbar">
+      <a class="brand" href="/" aria-label="VisionSaathi home">
+        <span class="brand-icon">◉</span>
+        <span>
+          Vision<span class="brand-accent">Saathi</span>
+          <small>AI ACCESSIBILITY COMPANION</small>
+        </span>
+      </a>
+
+      <div class="lang-wrap">
+        <span class="lang-icon">文</span>
+        <select id="language" aria-label="Choose response language">
+          <option value="English" data-speech="en-US">English</option>
+          <option value="Hindi" data-speech="hi-IN">हिन्दी · Hindi</option>
+          <option value="Telugu" data-speech="te-IN">తెలుగు · Telugu</option>
+        </select>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="live-dot"></span>
+          VOICE-FIRST · MULTILINGUAL · ACCESSIBLE
+        </div>
+
+        <h1>
+          See the world.<br>
+          <em>Hear every detail.</em>
+        </h1>
+
+        <p class="hero-text">
+          A friendly visual companion that listens to you,
+          opens your camera, describes scenes, and explains
+          documents in your language.
+        </p>
+
+        <div class="hero-actions">
+          <button id="micBtn" class="btn btn-primary">
+            <span>🎙</span> Speak to Saathi <b>↗</b>
+          </button>
+
+          <button id="cameraBtn" class="btn btn-light">
+            <span>▣</span> Open camera
+          </button>
+        </div>
+
+        <div class="trust-row">
+          <span>✦ English</span>
+          <span>✦ हिन्दी</span>
+          <span>✦ తెలుగు</span>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-label="Illustration of a phone camera assistant">
+        <div class="orbit orbit-a"></div>
+        <div class="orbit orbit-b"></div>
+
+        <div class="floating-chip chip-top">
+          <span class="chip-dot"></span>
+          Listening for your voice
+        </div>
+
+        <div class="phone">
+          <div class="phone-notch"></div>
+
+          <div class="phone-screen">
+            <div class="scan-label">
+              <span>LIVE VIEW</span>
+              <span class="scan-pulse">●</span>
+            </div>
+
+            <div class="scene">
+              <div class="sun"></div>
+              <div class="cloud cloud-a"></div>
+              <div class="cloud cloud-b"></div>
+
+              <div class="building building-a">
+                <i></i><i></i><i></i><i></i>
+              </div>
+
+              <div class="building building-b">
+                <i></i><i></i><i></i>
+              </div>
+
+              <div class="street"></div>
+
+              <div class="person">
+                <b></b><i></i><span></span>
+              </div>
+
+              <div class="scan-frame"></div>
+            </div>
+
+            <div class="phone-caption">
+              <span class="sound-bars">
+                <i></i><i></i><i></i><i></i><i></i>
+              </span>
+              <span>“A street with a signboard…”</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="floating-chip chip-bottom">
+          <span class="spark">✦</span>
+          Describe my surroundings
+        </div>
+      </div>
+    </section>
+
+    <!-- Camera and image description -->
+    <section class="workspace">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">YOUR SAATHI IS READY</div>
+          <h2>Let's explore together</h2>
+        </div>
+
+        <span class="step-pill">01 <i>—</i> 03</span>
+      </div>
+
+      <div class="grid">
+
+        <!-- Camera -->
+        <article class="panel camera-panel">
+          <div class="panel-head">
+            <div>
+              <span class="mini-icon">▣</span>
+              <h3>Camera view</h3>
+            </div>
+
+            <span id="cameraState" class="state-pill">CAMERA OFF</span>
+          </div>
+
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="canvas" hidden></canvas>
+
+          <div class="camera-bottom">
+            <p id="status" role="status" aria-live="polite">
+              Choose your language and tap Open camera or speak a command.
+            </p>
+
+            <button id="captureBtn" class="btn btn-primary capture" disabled>
+              ◎ Capture & describe
+            </button>
+
+            <label class="upload-btn">
+              ↑ Upload a photo
+              <input id="fileInput" type="file" accept="image/*">
+            </label>
+          </div>
+        </article>
+
+        <!-- Image description -->
+        <article class="panel answer-panel">
+          <div class="panel-head">
+            <div>
+              <span class="mini-icon magic">✦</span>
+              <h3>Saathi's description</h3>
+            </div>
+
+            <span class="state-pill ready-pill">READY TO LISTEN</span>
+          </div>
+
+          <div class="answer-body">
+            <div class="wave-icon"><span>♪</span></div>
+
+            <h4 id="resultTitle">Your world, in words</h4>
+
+            <p id="result" aria-live="polite">
+              Capture a photo of a board, a room, or your surroundings.
+              Saathi will describe what it can see here.
+            </p>
+          </div>
+
+          <div class="answer-actions">
+            <button id="readBtn" class="btn btn-light" disabled>
+              ▶ Listen again
+            </button>
+
+            <button id="stopBtn" class="btn btn-ghost">
+              ■ Stop voice
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Document understanding -->
+    <section class="workspace">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">DOCUMENT ACCESSIBILITY</div>
+          <h2>Understand your documents</h2>
+        </div>
+
+        <span class="step-pill">02 <i>—</i> 03</span>
+      </div>
+
+      <div class="grid">
+
+        <!-- Upload document -->
+        <article class="panel camera-panel">
+          <div class="panel-head">
+            <div>
+              <span class="mini-icon">📄</span>
+              <h3>Upload a document</h3>
+            </div>
+
+            <span class="state-pill">PDF · IMAGE</span>
+          </div>
+
+          <div class="camera-bottom">
+            <p>
+              Upload a notice, letter, agreement, or other document.
+              Saathi will extract the text and explain it in simple language.
+            </p>
+
+            <label class="upload-btn">
+              ↑ Upload document
+
+              <input
+                id="documentInput"
+                type="file"
+                accept=".pdf,image/png,image/jpeg,image/webp"
+              >
+            </label>
+
+            <p id="documentStatus" role="status" aria-live="polite">
+              Choose a document to begin.
+            </p>
+          </div>
+        </article>
+
+        <!-- Document explanation -->
+        <article class="panel answer-panel">
+          <div class="panel-head">
+            <div>
+              <span class="mini-icon magic">✦</span>
+              <h3>Document explanation</h3>
+            </div>
+
+            <span class="state-pill ready-pill">SAATHI'S SUMMARY</span>
+          </div>
+
+          <div class="answer-body">
+            <h4 id="documentTitle">Your document, made simple</h4>
+
+            <div id="documentResult" aria-live="polite">
+              Upload a document to see its explanation here.
+            </div>
+          </div>
+
+          <div class="answer-actions">
+            <button id="documentReadBtn" class="btn btn-light" disabled>
+              ▶ Listen to explanation
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="how">
+      <div class="eyebrow">SIMPLE BY DESIGN</div>
+
+      <h2>Three steps. More independence.</h2>
+
+      <div class="steps">
+        <div>
+          <span>01</span>
+          <h3>Ask naturally</h3>
+          <p>
+            Speak in Telugu, Hindi, or English and tell Saathi
+            what you want to know.
+          </p>
+        </div>
+
+        <div>
+          <span>02</span>
+          <h3>Point & capture</h3>
+          <p>
+            Open the camera and capture a board, object, or scene
+            from a safe, stationary position.
+          </p>
+        </div>
+
+        <div>
+          <span>03</span>
+          <h3>Listen & understand</h3>
+          <p>
+            Get a simple spoken description or document explanation
+            to help understand visual information.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety -->
+    <section class="safety">
+      <span>ⓘ</span>
+
+      <div>
+        <strong>Designed to assist—not replace safe mobility tools.</strong>
+
+        <p>
+          AI can miss or misread details. This demo is not reliable
+          for road crossing, obstacle detection, or navigation.
+          Stop in a safe place before using the camera.
+          Verify important document details against the original document.
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <span class="footer-brand">◉ VisionSaathi AI</span>
+
+      <span>
+        Built with care for a more accessible world <b>✦</b>
+      </span>
+    </footer>
+
+  </main>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
