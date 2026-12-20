@@ -1,5 +1,6 @@
 
 import logging
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
@@ -165,7 +166,7 @@ async def describe_image(
     if len(image) > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=413,
-            detail="Image size must be less than 10 MB."
+            detail="Image size must be less than or equal to 10 MB."
         )
 
     try:
@@ -285,12 +286,18 @@ async def analyze_document(
     if len(document_bytes) > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=413,
-            detail="Document size must be less than 10 MB."
+            detail="Document size must be less than or equal to 10 MB."
         )
 
     document_name = file.filename or "Uploaded document"
 
     try:
+
+        # ------------------------------------------
+        # START PROCESSING TIMER
+        # ------------------------------------------
+
+        start_time = time.perf_counter()
 
         # ------------------------------------------
         # OCR TEXT EXTRACTION
@@ -410,6 +417,15 @@ async def analyze_document(
                 })
 
         # ------------------------------------------
+        # PROCESSING TIME
+        # ------------------------------------------
+
+        processing_time = round(
+            time.perf_counter() - start_time,
+            2
+        )
+
+        # ------------------------------------------
         # RESPONSE
         # ------------------------------------------
 
@@ -417,7 +433,17 @@ async def analyze_document(
             "success": True,
             "document_name": document_name,
             "language": language,
+
+            # AI document analysis
             "analysis": analysis,
+
+            # Original text extracted by OCR/PDF extraction
+            "extracted_text": document_text,
+
+            # Total processing time in seconds
+            "processing_time_seconds": processing_time,
+
+            # Reminder results
             "saved_deadlines": saved_deadlines,
             "skipped_deadlines": skipped_deadlines,
             "reminder_count": len(saved_deadlines)

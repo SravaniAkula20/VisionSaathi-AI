@@ -1,4 +1,3 @@
-
 const $ = id => document.getElementById(id);
 
 const video = $("video");
@@ -55,7 +54,6 @@ function current() {
     return words[$("language").value] || words.English;
 }
 
-
 // Browser speech for short status messages
 function browserSpeak(text, lang = langMap[$("language").value]) {
     if (!("speechSynthesis" in window)) {
@@ -65,7 +63,6 @@ function browserSpeak(text, lang = langMap[$("language").value]) {
     speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-
     utterance.lang = lang;
     utterance.rate = 0.88;
     utterance.pitch = 1;
@@ -73,7 +70,6 @@ function browserSpeak(text, lang = langMap[$("language").value]) {
 
     speechSynthesis.speak(utterance);
 }
-
 
 // Stop all current speech
 function stopSpeaking() {
@@ -86,7 +82,6 @@ function stopSpeaking() {
         currentAudio.currentTime = 0;
     }
 }
-
 
 // Sarvam AI speech for descriptions and document explanations
 async function speak(text) {
@@ -150,7 +145,6 @@ async function speak(text) {
     }
 }
 
-
 function status(text, voice = false) {
     statusEl.textContent = text;
 
@@ -158,7 +152,6 @@ function status(text, voice = false) {
         browserSpeak(text);
     }
 }
-
 
 // Open camera
 async function openCamera() {
@@ -200,7 +193,6 @@ async function openCamera() {
         status(current().failed, true);
     }
 }
-
 
 // Upload and analyze image
 async function describe(blob) {
@@ -255,7 +247,6 @@ async function describe(blob) {
     }
 }
 
-
 // Safely convert values to displayable strings
 function safeText(value, fallback = "") {
     if (value === null || value === undefined) {
@@ -269,11 +260,109 @@ function safeText(value, fallback = "") {
     return fallback;
 }
 
+// ==========================================
+// SOURCE VERIFICATION SCORE
+// ==========================================
+
+// This checks how much extracted information has evidence
+// in the OCR text. It is NOT benchmark accuracy.
+function calculateSourceVerification(data) {
+    const analysis = data.analysis || data.document_analysis || {};
+
+    const extractedText = (data.extracted_text || "")
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const fields = [
+        ...(analysis.important_details || []),
+        ...(analysis.deadlines || []),
+        ...(analysis.checklist || []),
+        ...(analysis.required_actions || []),
+        ...(analysis.risks || [])
+    ];
+
+    let total = 0;
+    let verified = 0;
+
+    fields.forEach(item => {
+        if (!item || !item.source_text) {
+            return;
+        }
+
+        total++;
+
+        const source = item.source_text
+            .toLowerCase()
+            .replace(/\s+/g, " ")
+            .trim();
+
+        if (source && extractedText.includes(source)) {
+            verified++;
+        }
+    });
+
+    if (total === 0) {
+        return null;
+    }
+
+    return Math.round((verified / total) * 100);
+}
+
+// Show the score card in frontend
+function showSourceVerificationScore(data) {
+    const score = calculateSourceVerification(data);
+
+    let card = $("sourceVerificationCard");
+
+    if (!card) {
+        card = document.createElement("div");
+        card.id = "sourceVerificationCard";
+
+        const documentResult = $("documentResult");
+
+        if (documentResult && documentResult.parentElement) {
+            documentResult.parentElement.insertBefore(
+                card,
+                documentResult
+            );
+        }
+    }
+
+    card.style.cssText = `
+        margin: 20px 0;
+        padding: 24px;
+        background: #e8f5e9;
+        border: 2px solid #4caf50;
+        border-radius: 14px;
+        text-align: center;
+        color: #1b5e20;
+    `;
+
+    card.innerHTML = `
+        <h2 style="margin-top:0;">📊 Source Verification Score</h2>
+
+        <div style="
+            font-size: 44px;
+            font-weight: bold;
+            margin: 12px 0;
+        ">
+            ${score === null ? "N/A" : score + "%"}
+        </div>
+
+        <p>
+            Extracted information matched against OCR source text.
+        </p>
+
+        <small>
+            This score measures source-text matching.
+            It is not the document extraction benchmark accuracy.
+        </small>
+    `;
+}
 
 // Format document analysis for frontend and speech
 function formatDocumentAnalysis(data) {
-
-    // FIX: Backend main.py returns analysis inside data.analysis
     const analysis =
         data.analysis ||
         data.document_analysis ||
@@ -291,7 +380,6 @@ function formatDocumentAnalysis(data) {
         speechText += "\n\n" + speechTitle + "\n";
 
         items.forEach(item => {
-
             if (!item || typeof item !== "object") {
                 return;
             }
@@ -381,7 +469,6 @@ function formatDocumentAnalysis(data) {
         "DEADLINES AND REMINDERS",
         "Deadlines and reminders",
         (analysis.deadlines || []).map(item => {
-
             const date = safeText(
                 item.date || item.date_text,
                 "Date unclear"
@@ -460,11 +547,9 @@ function formatDocumentAnalysis(data) {
 
     // Show saved reminder records returned by backend
     if (Array.isArray(data.saved_deadlines) && data.saved_deadlines.length) {
-
         displayText += "\n\nSAVED REMINDERS\n";
 
         data.saved_deadlines.forEach(deadline => {
-
             displayText +=
                 "\n• " +
                 safeText(deadline.action, "Action") +
@@ -478,7 +563,6 @@ function formatDocumentAnalysis(data) {
         speechText
     };
 }
-
 
 // Upload and understand document
 async function understandDocument(file) {
@@ -546,6 +630,9 @@ async function understandDocument(file) {
             throw new Error(data.message || "Document processing failed");
         }
 
+        // Calculate and show source verification score
+        showSourceVerificationScore(data);
+
         const formatted = formatDocumentAnalysis(data);
 
         $("documentResult").textContent = formatted.displayText;
@@ -580,10 +667,8 @@ async function understandDocument(file) {
     }
 }
 
-
 // Camera button
 $("cameraBtn").addEventListener("click", openCamera);
-
 
 // Capture image
 $("captureBtn").addEventListener("click", () => {
@@ -609,14 +694,12 @@ $("captureBtn").addEventListener("click", () => {
     );
 });
 
-
 // Upload image
 $("fileInput").addEventListener("change", event => {
     if (event.target.files[0]) {
         describe(event.target.files[0]);
     }
 });
-
 
 // Upload document
 $("documentInput").addEventListener("change", event => {
@@ -629,14 +712,12 @@ $("documentInput").addEventListener("change", event => {
     event.target.value = "";
 });
 
-
 // Read image description again
 $("readBtn").addEventListener("click", () => {
     if (lastDescription) {
         speak(lastDescription);
     }
 });
-
 
 // Read document explanation again
 $("documentReadBtn").addEventListener("click", () => {
@@ -645,7 +726,6 @@ $("documentReadBtn").addEventListener("click", () => {
     }
 });
 
-
 // Stop speaking
 $("stopBtn").addEventListener("click", () => {
     stopSpeaking();
@@ -653,10 +733,8 @@ $("stopBtn").addEventListener("click", () => {
     statusEl.textContent = "Speech stopped.";
 });
 
-
 // Voice command
 $("micBtn").addEventListener("click", () => {
-
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SR) {
@@ -673,7 +751,6 @@ $("micBtn").addEventListener("click", () => {
     status(current().listen, true);
 
     recognition.onresult = event => {
-
         const phrase = event.results[0][0].transcript.toLowerCase();
 
         status("Heard: " + phrase);
@@ -694,7 +771,6 @@ $("micBtn").addEventListener("click", () => {
     }
 });
 
-
 // Language selection
 $("language").addEventListener("change", () => {
     stopSpeaking();
@@ -706,10 +782,8 @@ $("language").addEventListener("change", () => {
     }
 });
 
-
 // Cleanup
 window.addEventListener("beforeunload", () => {
-
     if (stream) {
         stream.getTracks().forEach(track => track.stop());
     }
@@ -721,15 +795,12 @@ window.addEventListener("beforeunload", () => {
     }
 });
 
-
 // ==========================================
 // VISIONSAATHI AI - DOCUMENT REMINDER SYSTEM
 // ==========================================
 
-
 // Create reminder section dynamically
 function createReminderSection() {
-
     if ($("reminderSection")) {
         return;
     }
@@ -784,10 +855,8 @@ function createReminderSection() {
     );
 }
 
-
 // Format reminder date
 function formatReminderDate(dateString) {
-
     if (!dateString) {
         return "Date unavailable";
     }
@@ -812,10 +881,8 @@ function formatReminderDate(dateString) {
     );
 }
 
-
 // Load saved reminders
 async function loadReminders() {
-
     createReminderSection();
 
     $("reminderStatus").textContent =
@@ -826,7 +893,6 @@ async function loadReminders() {
     $("allReminderList").innerHTML = "";
 
     try {
-
         const [allResponse, dueResponse] = await Promise.all([
             fetch("/api/reminders"),
             fetch("/api/reminders/due")
@@ -856,7 +922,6 @@ async function loadReminders() {
 
         // Reminders due today or within configured reminder window
         if (dueReminders.length > 0) {
-
             const heading = document.createElement("h3");
 
             heading.textContent = "🔔 Reminders for Today";
@@ -864,7 +929,6 @@ async function loadReminders() {
             $("dueReminderList").appendChild(heading);
 
             dueReminders.forEach(reminder => {
-
                 const card = document.createElement("div");
 
                 card.style.cssText = `
@@ -909,15 +973,12 @@ async function loadReminders() {
             });
 
         } else {
-
             $("dueReminderList").textContent =
                 "No reminders due today.";
         }
 
-
         // All saved deadlines
         allReminders.forEach(reminder => {
-
             const card = document.createElement("div");
 
             card.style.cssText = `
@@ -962,7 +1023,6 @@ async function loadReminders() {
             `;
 
             deleteButton.addEventListener("click", async () => {
-
                 const confirmed = confirm(
                     "Are you sure you want to delete this deadline?"
                 );
@@ -986,7 +1046,6 @@ async function loadReminders() {
         });
 
     } catch (error) {
-
         console.error("Reminder loading error:", error);
 
         $("reminderStatus").textContent =
@@ -994,12 +1053,9 @@ async function loadReminders() {
     }
 }
 
-
 // Delete a saved reminder
 async function deleteReminder(reminderId) {
-
     try {
-
         const response = await fetch(
             "/api/reminders/" + reminderId,
             {
@@ -1024,19 +1080,15 @@ async function deleteReminder(reminderId) {
         await loadReminders();
 
     } catch (error) {
-
         console.error("Delete reminder error:", error);
 
         status("Could not delete deadline: " + error.message);
     }
 }
 
-
 // Load reminders when page opens
 window.addEventListener("DOMContentLoaded", () => {
-
     createReminderSection();
 
     loadReminders();
-
 });
